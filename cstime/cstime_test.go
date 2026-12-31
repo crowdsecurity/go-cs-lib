@@ -66,6 +66,36 @@ func TestParseDuration(t *testing.T) {
 			input:   "",
 			wantErr: "empty duration string",
 		},
+		{
+			name:  "MaxDays",
+			input: "106751d",
+			want:  106751 * 24 * time.Hour,
+		},
+		{
+			name:  "MaxDaysHours",
+			input: "106751d23h",
+			want:  106751*24*time.Hour + 23*time.Hour,
+		},
+		{
+			name:    "DaysOverflow",
+			input:   "106752d",
+			wantErr: `invalid duration "106752d": out of range`,
+		},
+		{
+			name:    "NegativeDaysOverflow",
+			input:   "-106752d",
+			wantErr: `invalid duration "-106752d": out of range`,
+		},
+		{
+			name:    "DaysOverflowWrapsPositive",
+			input:   "99999999999d",
+			wantErr: `invalid duration "99999999999d": out of range`,
+		},
+		{
+			name:    "DaysHoursOverflow",
+			input:   "106751d24h",
+			wantErr: `invalid duration "106751d24h": out of range`,
+		},
 	}
 
 	for _, tc := range tests {
