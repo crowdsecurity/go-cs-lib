@@ -3,9 +3,15 @@ package cstime
 import (
 	"errors"
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 	"time"
+)
+
+const (
+	maxDuration = time.Duration(math.MaxInt64)
+	maxDays     = int(maxDuration / (24 * time.Hour))
 )
 
 // ParseDurationWithDays parses a string representing a duration, and supports
@@ -41,6 +47,11 @@ func ParseDurationWithDays(input string) (time.Duration, error) {
 			return 0, fmt.Errorf("invalid day value in duration %q", input)
 		}
 
+		// time.Duration wraps silently past ~292 years, e.g. 106752d would become negative.
+		if dayVal > maxDays || dayVal < -maxDays {
+			return 0, fmt.Errorf("invalid duration %q: out of range", input)
+		}
+
 		total += time.Duration(dayVal) * 24 * time.Hour
 		s = rest
 	}
@@ -54,6 +65,10 @@ func ParseDurationWithDays(input string) (time.Duration, error) {
 		dur, err := time.ParseDuration(s)
 		if err != nil {
 			return 0, err
+		}
+
+		if total > 0 && dur > maxDuration-total {
+			return 0, fmt.Errorf("invalid duration %q: out of range", input)
 		}
 
 		total += dur
